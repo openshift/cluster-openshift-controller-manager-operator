@@ -1,11 +1,9 @@
 package configobservercontroller
 
 import (
-	"k8s.io/apimachinery/pkg/util/sets"
 	kubeinformers "k8s.io/client-go/informers"
 	"k8s.io/client-go/tools/cache"
 
-	configv1 "github.com/openshift/api/config/v1"
 	"github.com/openshift/api/features"
 	configinformers "github.com/openshift/client-go/config/informers/externalversions"
 	operatorv1informers "github.com/openshift/client-go/operator/informers/externalversions"
@@ -65,12 +63,6 @@ func NewConfigObserver(
 		network.ObserveExternalIPAutoAssignCIDRs,
 		deployimages.ObserveControllerManagerImagesConfig,
 		controllers.ObserveControllers,
-		featuregates.NewObserveFeatureFlagsFunc(
-			sets.New[configv1.FeatureGateName]("BuildCSIVolumes"),
-			nil,
-			[]string{"featureGates"},
-			featureGateAccessor,
-		),
 		func(listers configobserver.Listers, recorder events.Recorder, existingConfig map[string]interface{}) (observedConfig map[string]interface{}, errs []error) {
 			featureGate, err := featureGateAccessor.CurrentFeatureGates()
 			if err != nil {
